@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Mobile programming</string>
+    <string name="amount_icon">Amount Icon</string>
 </resources>

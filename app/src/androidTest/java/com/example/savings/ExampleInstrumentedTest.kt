@@ -1,4 +1,4 @@
-package com.example.mobilelab1
+package com.example.savings
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4

@@ -1,4 +1,4 @@
-package com.example.mobilelab1
+package com.example.savings
 
 import org.junit.Test
 

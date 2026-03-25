@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mobilelab1"
+    namespace = "com.example.savings"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
