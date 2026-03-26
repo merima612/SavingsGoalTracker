@@ -19,8 +19,7 @@ import com.example.savings.presentation.ui.screens.add_goal.AddGoalScreen
 import com.example.savings.presentation.ui.screens.profile.ProfileScreen
 import com.example.savings.presentation.ui.screens.dashboard.DashboardScreen
 import com.example.savings.ui.screens.login.LoginScreen
-import com.example.savings.ui.screens.signup.SignupScreen
-
+import com.example.savings.ui.screens.registration.RegistrationScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -99,43 +98,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}/*
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    MobileLab1Theme {
-        DashboardScreen()
-    }
 }
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    MobileLab1Theme {
-        AddGoalScreen()
-    }
-}
-*//*
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    MobileLab1Theme {
-        ProfileScreen()
-    }
-}
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    MobileLab1Theme {
-        LoginScreen {  }
-    }
-}*/
 
-@Preview(showBackground = true)
-@Composable
-fun DefaultPreview() {
-    MobileLab1Theme {
-        SignupScreen {  }
-    }
-}
 
 

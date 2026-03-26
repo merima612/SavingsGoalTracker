@@ -1,89 +1,199 @@
 package com.example.savings.ui.screens.login
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.savings.ui.screens.login.components.LoginInputField
+import com.example.savings.R
+import com.example.savings.presentation.ui.components.AuthHeader
+import com.example.savings.presentation.ui.components.AuthTextField
+import com.example.savings.presentation.ui.components.PasswordTextField
 
 @Composable
-fun LoginScreen(onLoginClick: () -> Unit) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    val isLoginEnabled = email.isNotBlank() && password.isNotBlank()
-
-    Box(
-        modifier = Modifier
+fun LoginScreen(
+    modifier: Modifier = Modifier,
+    onNavigateToRegister: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5)),
-        contentAlignment = Alignment.Center
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Welcome Back",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 32.dp)
-            )
+
+        AuthHeader(
+            title = "Welcome Back",
+            subtitle = "Login to continue your journey"
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
 
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    LoginInputField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = "Email Address"
-                    )
+        AuthTextField(
+            value = "",
+            onValueChange = {},
+            label = "Email",
+            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+            isError = false,
+            errorMessage = null
+        )
 
-                    LoginInputField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = "Password",
-                        isPassword = true
-                    )
+        Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
-                        onClick = { onLoginClick() },
-                        enabled = isLoginEnabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Login", style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
+        PasswordTextField(
+            value = "",
+            onValueChange = {},
+            label = "Password",
+            isError = false,
+            errorMessage = null
+        )
 
-            Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-            TextButton(onClick = { /* Navigacija */ }) {
-                Text("Don't have an account? Sign Up", color = MaterialTheme.colorScheme.secondary)
-            }
+
+        AuthPrimaryButton(
+            text = "Login",
+            onClick = { }
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+        AuthDivider()
+        Spacer(modifier = Modifier.height(24.dp))
+
+        SocialSignInButton(
+            text = "Continue with Google",
+            onClick = { },
+            icon = { GoogleIcon() }
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        SocialSignInButton(
+            text = "Continue with Apple",
+            onClick = { },
+            icon = { AppleIcon() }
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+        AuthFooterText(
+            normalText = "Don’t have an account? ",
+            actionText = "Register",
+            onActionClick = onNavigateToRegister
+        )
+    }
+}
+
+@Composable
+fun AuthPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Text(text = text, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+fun GoogleIcon() {
+    Icon(
+        painter = painterResource(id = R.drawable.google_icon),
+        contentDescription = "Google",
+        tint = Color.Unspecified
+    )
+}
+
+@Composable
+fun AppleIcon() {
+    Icon(
+        painter = painterResource(id = R.drawable.apple_icon),
+        contentDescription = "Apple",
+        tint = Color.Unspecified
+    )
+}
+
+@Composable
+fun SocialSignInButton(
+    text: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            icon()
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(text = text, color = Color.Black)
         }
     }
+}
+
+@Composable
+fun AuthDivider() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+        Text(
+            text = " OR ",
+            modifier = Modifier.padding(horizontal = 16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f), color = Color.LightGray)
+    }
+}
+
+@Composable
+fun AuthFooterText(
+    normalText: String,
+    actionText: String,
+    onActionClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(text = normalText, color = Color.Gray)
+        TextButton(
+            onClick = onActionClick,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text(
+                text = actionText,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun LoginScreenPreview() {
+    LoginScreen()
 }
