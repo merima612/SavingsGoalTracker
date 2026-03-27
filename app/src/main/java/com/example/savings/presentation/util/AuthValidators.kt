@@ -1,10 +1,12 @@
-package com.example.savings.util
+package com.example.savings.presentation.util
+
+import android.util.Patterns
 
 object AuthValidators {
     fun validateEmail(email: String): String? {
         return when {
             email.isEmpty() -> "Email cannot be empty"
-            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Invalid email format"
+            !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Invalid email format"
             else -> null
         }
     }
