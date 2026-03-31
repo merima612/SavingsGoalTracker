@@ -7,16 +7,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.mobilelab1.R
-// PROMIJENI OVO: Uvezi model iz centralne lokacije
+//import com.example.mobilelab1.R
+import com.example.savings.R
 import com.example.savings.presentation.ui.screens.add_goal.util.Goal
-
 @Composable
 fun GoalCard(goal: Goal) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp), // Smanji na 4 ako koristiš spacedBy u listi
+            .padding(vertical = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         ),

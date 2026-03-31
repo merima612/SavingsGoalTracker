@@ -1,18 +1,18 @@
-package com.example.savings.presentation.ui.screens.dashboard // PAZI: Dodaj 'presentation' u package ako je to lokacija foldera
+package com.example.savings.presentation.ui.screens.dashboard
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-// 1. KORISTI SAMO OVAJ IMPORT
+import com.example.savings.presentation.theme.MobileLab1Theme
 import com.example.savings.presentation.ui.screens.add_goal.util.Goal
 import com.example.savings.presentation.ui.components.GoalCard
-
+import com.example.savings.presentation.ui.components.EmptyGoalsState // Uvezi novu komponentu
 
 @Composable
 fun DashboardScreen() {
@@ -33,15 +33,25 @@ fun DashboardScreen() {
         )
 
         if (goals.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No goals yet. Tap the button to start!")
-            }
+            EmptyGoalsState()
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
                 items(goals) { goal ->
                     GoalCard(goal = goal)
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun DashboardScreenPreview() {
+    MobileLab1Theme {
+        DashboardScreen()
     }
 }
