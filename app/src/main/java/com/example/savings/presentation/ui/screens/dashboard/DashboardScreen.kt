@@ -1,45 +1,74 @@
-package com.example.savings.presentation.ui.screens.dashboard // PAZI: Dodaj 'presentation' u package ako je to lokacija foldera
+package com.example.savings.presentation.ui.screens.dashboard
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-// 1. KORISTI SAMO OVAJ IMPORT
-import com.example.savings.presentation.ui.screens.add_goal.util.Goal
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.savings.presentation.viewmodel.DashboardViewModel
+import com.example.savings.presentation.ui.components.CategoryItem
 import com.example.savings.presentation.ui.components.GoalCard
-
+import com.example.savings.presentation.ui.components.EmptyGoalsState
 
 @Composable
-fun DashboardScreen() {
-    val goals = listOf(
-        Goal("New Laptop", 1500.0, 200.0),
-        Goal("Trip to Paris", 2400.0, 500.0)
-    )
+fun DashboardScreen(
+    viewModel: DashboardViewModel = viewModel()
+) {
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
         Text(
-            text = "My Savings Goals",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 32.dp),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center
+            text = "Welcome back, Merima!",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
         )
 
-        if (goals.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No goals yet. Tap the button to start!")
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(text = "Categories", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(vertical = 8.dp)
+        ) {
+            items(uiState.categories) { category ->
+                CategoryItem(
+                    category = category,
+                    isSelected = uiState.selectedCategory?.id == category.id,
+                    onCategoryClick = { viewModel.selectCategory(it) }
+                )
             }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(text = "Your Savings Goals", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (uiState.goals.isEmpty()) {
+            EmptyGoalsState()
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(goals) { goal ->
-                    GoalCard(goal = goal)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                items(uiState.goals) { goal ->
+                    GoalCard(
+                        goal = goal,
+                        onClick = { /* Ovdje ćemo u Labu 7 dodati navigaciju na detalje */ }
+                    )
                 }
             }
         }
