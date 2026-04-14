@@ -8,12 +8,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.savings.presentation.theme.MobileLab1Theme
 import com.example.savings.presentation.viewmodel.DashboardViewModel
 import com.example.savings.presentation.ui.components.CategoryItem
 import com.example.savings.presentation.ui.components.GoalCard
 import com.example.savings.presentation.ui.components.EmptyGoalsState
+import com.example.savings.presentation.ui.screens.add_goal.AddGoalScreen
 
 @Composable
 fun DashboardScreen(
@@ -72,5 +75,13 @@ fun DashboardScreen(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun AdGoalScreenPreview() {
+    MobileLab1Theme() {
+        DashboardScreen()
     }
 }
