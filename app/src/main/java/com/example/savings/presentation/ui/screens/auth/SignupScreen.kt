@@ -9,8 +9,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.savings.presentation.theme.MobileLab1Theme
+import com.example.savings.presentation.util.AuthValidators // Dodan import
 import com.example.savings.ui.screens.signup.components.SignupInput
 
 @Composable
@@ -19,9 +21,9 @@ fun SignupScreen(onSignupSuccess: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    val isFormValid = email.isNotBlank() &&
-            password.isNotBlank() &&
-            password == confirmPassword
+    val isFormValid = AuthValidators.validateEmail(email) == null &&
+            AuthValidators.validatePassword(password) == null &&
+            AuthValidators.validateConfirmPassword(password, confirmPassword) == null
 
 
     Box(
@@ -43,7 +45,6 @@ fun SignupScreen(onSignupSuccess: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
-
 
             Card(
                 modifier = Modifier.fillMaxWidth(),

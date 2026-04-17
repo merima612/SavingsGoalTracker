@@ -1,4 +1,4 @@
-package com.example.savings.presentation.ui.components
+package com.example.savings.presentation.ui.screens.dashboard.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

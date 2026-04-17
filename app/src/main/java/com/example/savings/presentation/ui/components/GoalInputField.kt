@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.mobilelab1.R
+import com.example.savings.R
 import androidx.compose.material3.*
 
 @Composable
@@ -33,24 +33,22 @@ fun GoalInputField(
             .padding(vertical = 4.dp),
         shape = RoundedCornerShape(12.dp),
 
-        // leadingIcon sada radi jer smo uvezli Icons.Default
         leadingIcon = {
             if (isNumber) {
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = stringResource(R.string.amount_icon),
-                    tint = MaterialTheme.colorScheme.primary // PROMIJENJENO: 'tint' umjesto 'color'
+                    tint = MaterialTheme.colorScheme.primary
                 )
             } else {
                 Icon(
                     imageVector = Icons.Default.Create,
                     contentDescription = "Title Icon",
-                    tint = MaterialTheme.colorScheme.primary // PROMIJENJENO: 'tint' umjesto 'color'
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         },
 
-        // colors sada radi jer koristimo OutlinedTextFieldDefaults
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,

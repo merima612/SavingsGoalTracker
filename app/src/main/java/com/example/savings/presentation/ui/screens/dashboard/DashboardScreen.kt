@@ -1,87 +1,80 @@
 package com.example.savings.presentation.ui.screens.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.savings.presentation.theme.MobileLab1Theme
-import com.example.savings.presentation.viewmodel.DashboardViewModel
-import com.example.savings.presentation.ui.components.CategoryItem
-import com.example.savings.presentation.ui.components.GoalCard
-import com.example.savings.presentation.ui.components.EmptyGoalsState
-import com.example.savings.presentation.ui.screens.add_goal.AddGoalScreen
+import com.example.savings.R
+import com.example.savings.model.Category
+import com.example.savings.model.Goal
+import com.example.savings.model.HardcodedData
+import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
+import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
 
 @Composable
-fun DashboardScreen(
-    viewModel: DashboardViewModel = viewModel()
+fun DashboardScreen() {
+    DashboardScreenContent(
+        userName = "Merima",
+        categories = HardcodedData.categories,
+        goals = HardcodedData.goals
+    )
+}
+
+@Composable
+private fun DashboardScreenContent(
+    userName: String,
+    categories: List<Category>,
+    goals: List<Goal>,
+    modifier: Modifier = Modifier
 ) {
-
-    val uiState by viewModel.uiState.collectAsState()
-
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .background(color = MaterialTheme.colorScheme.background)
+            .padding(dimensionResource(R.dimen.padding_medium)),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Welcome back, Merima!",
+            text = "Welcome back, $userName!",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Text(text = "Categories", style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(vertical = 8.dp)
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
         ) {
-            items(uiState.categories) { category ->
+            items(categories) { category ->
                 CategoryItem(
                     category = category,
-                    isSelected = uiState.selectedCategory?.id == category.id,
-                    onCategoryClick = { viewModel.selectCategory(it) }
+                    isSelected = category.name == "All",
+                    onCategoryClick = { /* Za sada ništa */ }
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
 
-        Text(text = "Your Savings Goals", style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (uiState.goals.isEmpty()) {
-            EmptyGoalsState()
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
-            ) {
-                items(uiState.goals) { goal ->
-                    GoalCard(
-                        goal = goal,
-                        onClick = { /* Ovdje ćemo u Labu 7 dodati navigaciju na detalje */ }
-                    )
-                }
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+        ) {
+            items(goals) { goal ->
+                GoalCard(
+                    goal = goal,
+                    onClick = { /* Navigacija će ići ovdje */ }
+                )
             }
         }
-    }
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun AdGoalScreenPreview() {
-    MobileLab1Theme() {
-        DashboardScreen()
     }
 }

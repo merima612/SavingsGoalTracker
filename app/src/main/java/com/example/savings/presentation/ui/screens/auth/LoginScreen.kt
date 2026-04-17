@@ -9,15 +9,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.savings.presentation.theme.MobileLab1Theme
+import com.example.savings.presentation.util.AuthValidators
 import com.example.savings.ui.screens.login.components.LoginInputField
 
 @Composable
 fun LoginScreen(onLoginClick: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    val isLoginEnabled = email.isNotBlank() && password.isNotBlank()
+
+    val isLoginEnabled = AuthValidators.validateEmail(email) == null && password.isNotBlank()
 
     Box(
         modifier = Modifier
@@ -38,7 +41,6 @@ fun LoginScreen(onLoginClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
-
 
             Card(
                 modifier = Modifier.fillMaxWidth(),

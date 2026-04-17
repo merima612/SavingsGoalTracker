@@ -128,7 +128,7 @@ fun DefaultPreview() {
     MobileLab1Theme {
         LoginScreen {  }
     }
-}*/
+}
 
 @Preview(showBackground = true)
 @Composable
@@ -138,4 +138,4 @@ fun DefaultPreview() {
     }
 }
 
-
+*/
