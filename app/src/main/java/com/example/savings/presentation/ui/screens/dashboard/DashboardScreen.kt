@@ -5,20 +5,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.* 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.example.savings.R
 import com.example.savings.model.Category
 import com.example.savings.model.Goal
 import com.example.savings.model.HardcodedData
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
-
 @Composable
 fun DashboardScreen() {
     DashboardScreenContent(
@@ -60,6 +59,32 @@ private fun DashboardScreenContent(
                     isSelected = category.name == "All",
                     onCategoryClick = { /* Za sada ništa */ }
                 )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
+
+        Text(
+            text = "Quick Tips",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+        )
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+        ) {
+            val tips = listOf("Save 5 BAM", "Track Daily", "Set Reminder", "View Stats")
+            items(tips) { tip ->
+                Card(
+                    modifier = Modifier.width(120.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+                    Text(
+                        text = tip,
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
 
