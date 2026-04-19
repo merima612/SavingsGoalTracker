@@ -25,7 +25,7 @@ fun NavGraph(navController: NavHostController) {
             ProfileScreen(navController = navController)
         }
 
-        composable(route = "add_goal_screen") {
+        composable(route = Screen.AddGoal.route) {
             AddGoalScreen(
                 onBackClick = { navController.popBackStack() },
                 onSaveSuccess = { navController.popBackStack() }
