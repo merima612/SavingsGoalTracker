@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import com.example.savings.R
-import com.example.savings.model.Goal // ISPRAVLJEN IMPORT
+import com.example.savings.presentation.ui.screens.dashboard.util.Goal // ISPRAVLJEN IMPORT
 
 @Composable
 fun GoalCard(

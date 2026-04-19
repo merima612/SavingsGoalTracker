@@ -18,14 +18,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.example.savings.R
 import com.example.savings.model.HardcodedData
 import com.example.savings.presentation.ui.components.UserInfoField
+import com.example.savings.presentation.ui.screens.profile.util.Transaction
+@Composable
+fun ProfileScreen(navController: NavHostController) {
+    ProfileContent(
+        userName = HardcodedData.currentUserName,
+        occupation = HardcodedData.currentUserOccupation,
+        currency = HardcodedData.currentUserCurrency,
+        transactions = HardcodedData.transactions,
+        onLogoutClick = {
+            // navController.navigate("login_screen")
+        }
+    )
+}
 
 @Composable
-fun ProfileScreen() {
-    val transactions = HardcodedData.transactions
-
+private fun ProfileContent(
+    userName: String,
+    occupation: String,
+    currency: String,
+    transactions: List<Transaction>,
+    onLogoutClick: () -> Unit
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -34,7 +52,6 @@ fun ProfileScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
         item {
             Surface(
                 modifier = Modifier.size(100.dp),
@@ -43,7 +60,7 @@ fun ProfileScreen() {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "MD",
+                        text = userName.take(2).uppercase(),
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -66,13 +83,13 @@ fun ProfileScreen() {
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    UserInfoField("Name", HardcodedData.currentUserName, Icons.Default.Person)
+                    UserInfoField("Name", userName, Icons.Default.Person)
                     HorizontalDivider(color = Color(0xFFF0F0F0))
 
-                    UserInfoField("Occupation", HardcodedData.currentUserOccupation, Icons.Default.Build)
+                    UserInfoField("Occupation", occupation, Icons.Default.Build)
                     HorizontalDivider(color = Color(0xFFF0F0F0))
 
-                    UserInfoField("Currency", HardcodedData.currentUserCurrency, Icons.Default.Star)
+                    UserInfoField("Currency", currency, Icons.Default.Star)
                 }
             }
         }
@@ -100,7 +117,7 @@ fun ProfileScreen() {
                         modifier = Modifier.padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Saved: ${transaction.amount} BAM")
+                        Text("Saved: ${transaction.amount} $currency")
                         Text(transaction.date, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -110,7 +127,7 @@ fun ProfileScreen() {
         item {
             Spacer(modifier = Modifier.height(24.dp))
             OutlinedButton(
-                onClick = { /* Logout */ },
+                onClick = onLogoutClick,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {

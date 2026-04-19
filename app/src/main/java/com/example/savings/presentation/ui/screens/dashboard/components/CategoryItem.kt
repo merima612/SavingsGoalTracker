@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.savings.model.Category
+import com.example.savings.presentation.ui.screens.dashboard.util.Category
 
 @Composable
 fun CategoryItem(

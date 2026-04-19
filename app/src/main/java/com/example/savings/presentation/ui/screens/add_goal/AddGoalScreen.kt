@@ -12,14 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.savings.R
-import com.example.savings.presentation.theme.MobileLab1Theme
 import com.example.savings.presentation.ui.components.GoalInputField
 import com.example.savings.presentation.util.AuthValidators
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddGoalScreen(
     onBackClick: () -> Unit,
@@ -27,10 +24,35 @@ fun AddGoalScreen(
 ) {
     var title by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
+
     val titleError = AuthValidators.validateGoalTitle(title)
     val amountError = AuthValidators.validateAmount(amount)
-    val isInputValid = titleError == null && amountError == null
+    val isInputValid = titleError == null && amountError == null && title.isNotBlank()
 
+    AddGoalContent(
+        title = title,
+        onTitleChange = { title = it },
+        amount = amount,
+        onAmountChange = { amount = it },
+        amountError = amountError,
+        isInputValid = isInputValid,
+        onBackClick = onBackClick,
+        onSaveClick = onSaveSuccess
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddGoalContent(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    amount: String,
+    onAmountChange: (String) -> Unit,
+    amountError: String?,
+    isInputValid: Boolean,
+    onBackClick: () -> Unit,
+    onSaveClick: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -54,7 +76,6 @@ fun AddGoalScreen(
                 .padding(dimensionResource(R.dimen.padding_large)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Text(
                 text = "Create New Goal",
                 modifier = Modifier
@@ -70,27 +91,23 @@ fun AddGoalScreen(
                     .fillMaxWidth()
                     .wrapContentHeight(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                ),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 9.dp)
             ) {
                 Column(
-                    modifier = Modifier
-                        .padding(dimensionResource(R.dimen.padding_large)),
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-
                     GoalInputField(
                         value = title,
-                        onValueChange = { title = it },
+                        onValueChange = onTitleChange,
                         label = "What are you saving for?"
                     )
 
                     GoalInputField(
                         value = amount,
-                        onValueChange = { amount = it },
+                        onValueChange = onAmountChange,
                         label = "How much do you need?",
                         isNumber = true
                     )
@@ -106,7 +123,7 @@ fun AddGoalScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
-                        onClick = { onSaveSuccess() },
+                        onClick = onSaveClick,
                         enabled = isInputValid,
                         modifier = Modifier
                             .fillMaxWidth()

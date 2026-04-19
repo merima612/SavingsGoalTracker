@@ -5,25 +5,31 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.* 
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import com.example.savings.R
-import com.example.savings.model.Category
-import com.example.savings.model.Goal
+import com.example.savings.presentation.ui.screens.dashboard.util.Category
+import com.example.savings.presentation.ui.screens.dashboard.util.Goal
 import com.example.savings.model.HardcodedData
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
+import com.example.savings.presentation.navigation.Screen
+
 @Composable
-fun DashboardScreen() {
+fun DashboardScreen(navController: NavHostController) {
     DashboardScreenContent(
         userName = "Merima",
         categories = HardcodedData.categories,
-        goals = HardcodedData.goals
+        goals = HardcodedData.goals,
+        onGoalClick = { goal ->
+            navController.navigate(Screen.GoalDetails.createRoute(goal.id.toString(), goal.title))
+        }
     )
 }
 
@@ -32,6 +38,7 @@ private fun DashboardScreenContent(
     userName: String,
     categories: List<Category>,
     goals: List<Goal>,
+    onGoalClick: (Goal) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -57,7 +64,7 @@ private fun DashboardScreenContent(
                 CategoryItem(
                     category = category,
                     isSelected = category.name == "All",
-                    onCategoryClick = { /* Za sada ništa */ }
+                    onCategoryClick = { /* Kasnije za filtriranje */ }
                 )
             }
         }
@@ -97,7 +104,7 @@ private fun DashboardScreenContent(
             items(goals) { goal ->
                 GoalCard(
                     goal = goal,
-                    onClick = { /* Navigacija će ići ovdje */ }
+                    onClick = { onGoalClick(goal) }
                 )
             }
         }

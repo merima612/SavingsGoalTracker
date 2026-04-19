@@ -1,4 +1,4 @@
-package com.example.savings.model
+package com.example.savings.presentation.ui.screens.dashboard.util
 
 data class Goal(
     val id: Int,
