@@ -2,17 +2,17 @@ package com.example.savings.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFC6FFBC)
-val PurpleGrey80 = Color(0xFFCCDCC2)
-val Pink80 = Color(0xFFC7EFB8)
-
-val Purple40 = Color(0xFF78CC5B)
-val PurpleGrey40 = Color(0xFF5B715D)
-val Pink40 = Color(0xFF41603B)
-
-val MintPrimary = Color(0xFF52B788)   // Glavna mint zelena za dugmad
-val MintSecondary = Color(0xFF74C69D) // Svijetla mint za akcente
-val MintSurface = Color(0xFFE8FFF3)   // Vrlo blaga pastelna mint za pozadinu ekrana
-
-val MintContainer = Color(0xFFFFFFFF) // Čisto bijela forma za maksimalan kontrast
-val OnMintContainer = Color(0xFF1B4332)
+// Premium Dark Palette
+val DarkOnyx = Color(0xFF0A0A0A)
+val DeepGraphite = Color(0xFF1A1A1A)
+val DarkGray = Color(0xFFFFFFFF)
+val Gray = Color(0xFF918B71)
+val PremiumWhite = Color(0xFFE5E5E5)
+val LightSurface = Color(0xFFBEBEBE) // Svijetlo siva pozadina kartice
+val LightTextPrimary = Color(0xFF1A1A1A) // Crna slova
+val LightTextSecondary = Color(0xFF464646) // Sivija slova za detalje
+val TealPrimary = Color(0xFF4DB6AC) // Mint zelena za progres bar i ikone
+val TealSecondary = Color(0xFFE0F2F1) // Svijetlo mint pozadina progres bara
+val Purple40 = DarkGray
+val PurpleGrey40 = Gray
+val Pink40 = DeepGraphite

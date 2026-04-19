@@ -3,7 +3,7 @@ package com.example.savings.model
 import com.example.savings.presentation.ui.screens.dashboard.util.Category
 import com.example.savings.presentation.ui.screens.dashboard.util.Goal
 import com.example.savings.presentation.ui.screens.profile.util.Transaction
-
+import com.example.savings.presentation.ui.screens.dashboard.util.MonthlySaving
 object HardcodedData {
     val categories = listOf(
         Category(1, "All"),
@@ -28,4 +28,12 @@ object HardcodedData {
     val currentUserName = "Merima Durak"
     val currentUserOccupation = "Student / SE"
     val currentUserCurrency = "BAM"
+
+    val monthlySavings = listOf(
+        MonthlySaving("April '26", 1250.0),
+        MonthlySaving("March '26", 450.0),
+        MonthlySaving("February '26", -50.0),
+        MonthlySaving("January '26", 1100.0),
+        MonthlySaving("Last Year", 15000.0)
+    )
 }

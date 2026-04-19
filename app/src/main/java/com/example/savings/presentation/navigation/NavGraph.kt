@@ -32,6 +32,7 @@ fun NavGraph(navController: NavHostController) {
             )
         }
 
+
         composable(
             route = Screen.GoalDetails.route,
             arguments = listOf(

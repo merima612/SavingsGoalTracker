@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     bottomBar = {
-                        if (currentRoute == Screen.Dashboard.route || currentRoute == Screen.Profile.route) {
+                        if (currentRoute == Screen.Dashboard.route || currentRoute == Screen.Profile.route||currentRoute == "add_goal_screen") {
                             NavigationBar {
                                 NavigationBarItem(
                                     selected = currentRoute == Screen.Dashboard.route,

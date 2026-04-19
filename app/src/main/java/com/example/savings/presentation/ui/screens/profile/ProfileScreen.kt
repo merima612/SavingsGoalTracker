@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.savings.R
 import com.example.savings.model.HardcodedData
+import com.example.savings.presentation.theme.*
 import com.example.savings.presentation.ui.components.UserInfoField
 import com.example.savings.presentation.ui.screens.profile.util.Transaction
+
 @Composable
 fun ProfileScreen(navController: NavHostController) {
     ProfileContent(
@@ -47,23 +49,24 @@ private fun ProfileContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5))
+            .background(DarkOnyx)
             .padding(dimensionResource(R.dimen.padding_large)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
+            // Profile Image Circle
             Surface(
                 modifier = Modifier.size(100.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer
+                color = TealPrimary
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = userName.take(2).uppercase(),
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Color.White
                     )
                 }
             }
@@ -71,7 +74,8 @@ private fun ProfileContent(
             Text(
                 text = "User Profile",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
         }
 
@@ -79,15 +83,15 @@ private fun ProfileContent(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     UserInfoField("Name", userName, Icons.Default.Person)
-                    HorizontalDivider(color = Color(0xFFF0F0F0))
+                    HorizontalDivider(color = Color.Black.copy(alpha = 0.1f))
 
                     UserInfoField("Occupation", occupation, Icons.Default.Build)
-                    HorizontalDivider(color = Color(0xFFF0F0F0))
+                    HorizontalDivider(color = Color.Black.copy(alpha = 0.1f))
 
                     UserInfoField("Currency", currency, Icons.Default.Star)
                 }
@@ -99,26 +103,27 @@ private fun ProfileContent(
                 text = "Recent Activity",
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
         }
 
         if (transactions.isEmpty()) {
             item {
-                Text("No activity yet.", style = MaterialTheme.typography.bodyMedium)
+                Text("No activity yet.", color = Color.Gray)
             }
         } else {
             items(transactions) { transaction ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.5f))
+                    colors = CardDefaults.cardColors(containerColor = LightSurface.copy(alpha = 0.9f))
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Saved: ${transaction.amount} $currency")
-                        Text(transaction.date, style = MaterialTheme.typography.bodySmall)
+                        Text("Saved: ${transaction.amount} $", color = LightTextPrimary)
+                        Text(transaction.date, color = LightTextSecondary, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -126,13 +131,15 @@ private fun ProfileContent(
 
         item {
             Spacer(modifier = Modifier.height(24.dp))
-            OutlinedButton(
+            Button(
                 onClick = onLogoutClick,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = TealPrimary)
             ) {
-                Text("Logout")
+                Text("Logout", color = Color.White, fontWeight = FontWeight.Bold)
             }
+            Spacer(modifier = Modifier.height(80.dp))
         }
     }
 }

@@ -19,6 +19,7 @@ import com.example.savings.presentation.ui.screens.dashboard.util.Goal
 import com.example.savings.model.HardcodedData
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
+import com.example.savings.presentation.ui.screens.dashboard.components.MonthlyPerformanceCard
 import com.example.savings.presentation.navigation.Screen
 
 @Composable
@@ -41,72 +42,76 @@ private fun DashboardScreenContent(
     onGoalClick: (Goal) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
             .padding(dimensionResource(R.dimen.padding_medium)),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        Text(
-            text = "Welcome back, $userName!",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
-
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-        ) {
-            items(categories) { category ->
-                CategoryItem(
-                    category = category,
-                    isSelected = category.name == "All",
-                    onCategoryClick = { /* Kasnije za filtriranje */ }
-                )
-            }
+        item {
+            Text(
+                text = "Welcome back, $userName!",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
-
-        Text(
-            text = "Quick Tips",
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-        )
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-        ) {
-            val tips = listOf("Save 5 BAM", "Track Daily", "Set Reminder", "View Stats")
-            items(tips) { tip ->
-                Card(
-                    modifier = Modifier.width(120.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Text(
-                        text = tip,
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyMedium
+        item {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                items(categories) { category ->
+                    CategoryItem(
+                        category = category,
+                        isSelected = category.name == "All",
+                        onCategoryClick = { }
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.height_medium)))
+        item {
+            Text(
+                text = "Monthly Performance",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-        ) {
-            items(goals) { goal ->
-                GoalCard(
-                    goal = goal,
-                    onClick = { onGoalClick(goal) }
-                )
+        item {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                items(HardcodedData.monthlySavings) { record ->
+                    MonthlyPerformanceCard(record = record)
+                }
             }
+        }
+
+        item {
+            Text(
+                text = "Your Savings Goals",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        items(goals) { goal ->
+            GoalCard(
+                goal = goal,
+                onClick = { onGoalClick(goal) }
+            )
+        }
+
+        item {
+            if (goals.isEmpty()) {
+                Text("No goals available", style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(modifier = Modifier.height(50.dp))
         }
     }
 }
