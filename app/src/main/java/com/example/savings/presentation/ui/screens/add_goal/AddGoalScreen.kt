@@ -1,55 +1,85 @@
 package com.example.savings.presentation.ui.screens.add_goal
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.savings.presentation.theme.MobileLab1Theme
-import com.example.savings.presentation.ui.components.GoalFormCard
-
+import com.example.savings.presentation.ui.screens.add_goal.components.AddGoalCard
+import com.example.savings.presentation.utils.AuthValidators
+import com.example.savings.presentation.theme.DarkOnyx
 @Composable
-fun AddGoalScreen() {
+fun AddGoalScreen(onBackClick: () -> Unit, onSaveSuccess: () -> Unit) {
     var title by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
-    val isInputValid = title.isNotBlank() && (amount.toDoubleOrNull() ?: 0.0) > 0.0
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Create New Goal",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 32.dp),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center
-        )
+    val titleError = AuthValidators.validateGoalTitle(title)
+    val amountError = AuthValidators.validateAmount(amount)
+    val isInputValid = titleError == null && amountError == null && title.isNotBlank()
 
-        GoalFormCard(
-            title = title,
-            onTitleChange = { title = it },
-            amount = amount,
-            onAmountChange = { amount = it },
-            onSaveClick = { /* logika za snimanje */ },
-            isInputValid = isInputValid
-        )
-    }
+    AddGoalContent(
+        title = title,
+        onTitleChange = { title = it },
+        amount = amount,
+        onAmountChange = { amount = it },
+        amountError = amountError,
+        isInputValid = isInputValid,
+        onBackClick = onBackClick,
+        onSaveClick = onSaveSuccess
+    )
 }
-
-@Preview(showBackground = true, showSystemUi = true)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddGoalScreenPreview() {
-    MobileLab1Theme {
-        AddGoalScreen()
+private fun AddGoalContent(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    amount: String,
+    onAmountChange: (String) -> Unit,
+    amountError: String?,
+    isInputValid: Boolean,
+    onBackClick: () -> Unit,
+    onSaveClick: () -> Unit
+) {
+    Scaffold(
+        containerColor = DarkOnyx,
+        topBar = {
+            TopAppBar(
+                title = { Text("Back", color = Color.White, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            AddGoalCard(
+                title = title,
+                onTitleChange = onTitleChange,
+                amount = amount,
+                onAmountChange = onAmountChange,
+                amountError = amountError,
+                isInputValid = isInputValid,
+                onSaveClick = onSaveClick
+            )
+        }
     }
 }
