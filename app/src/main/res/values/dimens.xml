@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_medium">16dp</dimen>
     <dimen name="padding_default">16dp</dimen>
+    <dimen name="padding_large">24dp</dimen>
+
+    <dimen name="height_small">8dp</dimen>
+    <dimen name="height_medium">16dp</dimen>
+    <dimen name="height_xmedium">20dp</dimen>
+    <dimen name="height_large">32dp</dimen>
+
+    <dimen name="width_medium">16dp</dimen>
+
+    <dimen name="avatar_size">60dp</dimen>
+    <dimen name="icon_size_medium">24dp</dimen>
 </resources>
