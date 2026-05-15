@@ -10,16 +10,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.savings.presentation.utils.AuthValidators
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.savings.presentation.view_model.auth.login.LoginViewModel
+import com.example.savings.presentation.view_model.auth.login.LoginUiState
 import com.example.savings.ui.screens.login.components.LoginInputField
 
 @Composable
-fun LoginScreen(onLoginClick: () -> Unit) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+fun LoginScreen(
+    onLoginClick: () -> Unit,
+    onSignUpClick: () -> Unit,
+    viewModel: LoginViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val isLoginEnabled = AuthValidators.validateEmail(email) == null && password.isNotBlank()
+    LaunchedEffect(uiState) {
+        if (uiState is LoginUiState.Success) {
+            onLoginClick()
+        }
+    }
 
+    LoginContent(
+        email = viewModel.email,
+        password = viewModel.password,
+        onEmailChange = { viewModel.email = it },
+        onPasswordChange = { viewModel.password = it },
+        isLoginEnabled = viewModel.isLoginEnabled,
+        onLoginClick = { viewModel.onLoginClick() },
+        onSignUpClick = onSignUpClick
+    )
+}
+
+@Composable
+fun LoginContent(
+    email: String,
+    password: String,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    isLoginEnabled: Boolean,
+    onLoginClick: () -> Unit,
+    onSignUpClick: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -53,13 +84,13 @@ fun LoginScreen(onLoginClick: () -> Unit) {
                 ) {
                     LoginInputField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = onEmailChange,
                         label = "Email Address"
                     )
 
                     LoginInputField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = onPasswordChange,
                         label = "Password",
                         isPassword = true
                     )
@@ -67,7 +98,7 @@ fun LoginScreen(onLoginClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
-                        onClick = { onLoginClick() },
+                        onClick = onLoginClick,
                         enabled = isLoginEnabled,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -81,7 +112,7 @@ fun LoginScreen(onLoginClick: () -> Unit) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TextButton(onClick = { /* Navigacija */ }) {
+            TextButton(onClick = onSignUpClick) {
                 Text("Don't have an account? Sign Up", color = MaterialTheme.colorScheme.secondary)
             }
         }

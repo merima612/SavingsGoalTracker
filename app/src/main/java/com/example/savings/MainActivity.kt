@@ -24,19 +24,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MobileLab1Theme {
+            _root_ide_package_.com.example.savings.presentation.theme.MobileLab1Theme {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
                 Scaffold(
                     bottomBar = {
-                        if (currentRoute == Screen.Dashboard.route || currentRoute == Screen.Profile.route||currentRoute == Screen.AddGoal.route) {
+                        if (currentRoute == _root_ide_package_.com.example.savings.presentation.navigation.Screen.Dashboard.route || currentRoute == _root_ide_package_.com.example.savings.presentation.navigation.Screen.Profile.route || currentRoute == _root_ide_package_.com.example.savings.presentation.navigation.Screen.AddGoal.route) {
                             NavigationBar {
                                 NavigationBarItem(
-                                    selected = currentRoute == Screen.Dashboard.route,
+                                    selected = currentRoute == _root_ide_package_.com.example.savings.presentation.navigation.Screen.Dashboard.route,
                                     onClick = {
-                                        navController.navigate(Screen.Dashboard.route) {
+                                        navController.navigate(_root_ide_package_.com.example.savings.presentation.navigation.Screen.Dashboard.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true
                                             }
@@ -56,9 +56,9 @@ class MainActivity : ComponentActivity() {
                                     icon = { Icon(Icons.Default.Add, contentDescription = null) }
                                 )
                                 NavigationBarItem(
-                                    selected = currentRoute == Screen.Profile.route,
+                                    selected = currentRoute == _root_ide_package_.com.example.savings.presentation.navigation.Screen.Profile.route,
                                     onClick = {
-                                        navController.navigate(Screen.Profile.route) {
+                                        navController.navigate(_root_ide_package_.com.example.savings.presentation.navigation.Screen.Profile.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true
                                             }
@@ -74,7 +74,9 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Surface(modifier = Modifier.padding(innerPadding)) {
-                        NavGraph(navController = navController)
+                        _root_ide_package_.com.example.savings.presentation.navigation.NavGraph(
+                            navController = navController
+                        )
                     }
                 }
             }

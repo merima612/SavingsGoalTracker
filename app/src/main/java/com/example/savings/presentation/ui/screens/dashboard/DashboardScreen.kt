@@ -7,111 +7,147 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.savings.R
 import com.example.savings.presentation.ui.screens.dashboard.util.Category
 import com.example.savings.presentation.ui.screens.dashboard.util.Goal
-import com.example.savings.model.HardcodedData
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
 import com.example.savings.presentation.ui.screens.dashboard.components.MonthlyPerformanceCard
 import com.example.savings.presentation.navigation.Screen
+import com.example.savings.presentation.view_model.dashboard.DashboardUiState
+import com.example.savings.presentation.view_model.dashboard.DashboardViewModel
 
 @Composable
-fun DashboardScreen(navController: NavHostController) {
-    DashboardScreenContent(
-        userName = "Merima",
-        categories = HardcodedData.categories,
-        goals = HardcodedData.goals,
+fun DashboardScreen(
+    navController: NavHostController,
+    viewModel: DashboardViewModel = viewModel()
+) {
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    DashboardContent(
+        uiState = uiState,
         onGoalClick = { goal ->
             navController.navigate(Screen.GoalDetails.createRoute(goal.id.toString(), goal.title))
-        }
+        },
+        onCategoryClick = { category ->
+            viewModel.selectCategory(category.id)
+        },
+        onRetry = { viewModel.loadData() }
     )
 }
 
 @Composable
-private fun DashboardScreenContent(
-    userName: String,
-    categories: List<Category>,
-    goals: List<Goal>,
+fun DashboardContent(
+    uiState: DashboardUiState,
     onGoalClick: (Goal) -> Unit,
-    modifier: Modifier = Modifier
+    onCategoryClick: (Category) -> Unit,
+    onRetry: () -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier
+    Box(
+        modifier = Modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.background)
-            .padding(dimensionResource(R.dimen.padding_medium)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        item {
-            Text(
-                text = "Welcome back, $userName!",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        item {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-            ) {
-                items(categories) { category ->
-                    CategoryItem(
-                        category = category,
-                        isSelected = category.name == "All",
-                        onCategoryClick = { }
-                    )
+        when (uiState) {
+            is DashboardUiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
             }
-        }
-
-        item {
-            Text(
-                text = "Monthly Performance",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        item {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-            ) {
-                items(HardcodedData.monthlySavings) { record ->
-                    MonthlyPerformanceCard(record = record)
+            is DashboardUiState.Error -> {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = uiState.message, color = MaterialTheme.colorScheme.error)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(onClick = onRetry) { Text("Try Again") }
                 }
             }
-        }
+            is DashboardUiState.Success -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(dimensionResource(R.dimen.padding_medium)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+                ) {
+                    item {
+                        Text(
+                            text = "Welcome back, ${uiState.userName}!",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-        item {
-            Text(
-                text = "Your Savings Goals",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+                    item {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                        ) {
+                            items(uiState.categories) { category ->
+                                CategoryItem(
+                                    category = category,
+                                    isSelected = category.id == uiState.selectedCategoryId,
+                                    onCategoryClick = { onCategoryClick(category) }
+                                )
+                            }
+                        }
+                    }
 
-        items(goals) { goal ->
-            GoalCard(
-                goal = goal,
-                onClick = { onGoalClick(goal) }
-            )
-        }
+                    item {
+                        Text(
+                            text = "Monthly Performance",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-        item {
-            if (goals.isEmpty()) {
-                Text("No goals available", style = MaterialTheme.typography.bodyMedium)
+                    item {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+                        ) {
+                            items(uiState.monthlySavings) { record ->
+                                MonthlyPerformanceCard(record = record)
+                            }
+                        }
+                    }
+
+                    item {
+                        Text(
+                            text = "Your Savings Goals",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    items(uiState.goals) { goal ->
+                        GoalCard(
+                            goal = goal,
+                            onClick = { onGoalClick(goal) }
+                        )
+                    }
+
+                    item {
+                        if (uiState.goals.isEmpty()) {
+                            Text("No goals available", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Spacer(modifier = Modifier.height(50.dp))
+                    }
+                }
             }
-            Spacer(modifier = Modifier.height(50.dp))
         }
     }
 }

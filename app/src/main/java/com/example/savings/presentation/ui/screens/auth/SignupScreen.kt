@@ -12,18 +12,50 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.savings.presentation.utils.AuthValidators // Dodan import
 import com.example.savings.ui.screens.signup.components.SignupInput
+import com.example.savings.presentation.view_model.auth.signup.SignupViewModel
+import com.example.savings.presentation.view_model.auth.signup.RegistrationUiState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun SignupScreen(onSignupSuccess: () -> Unit) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+fun SignupScreen(
+    onSignupSuccess: () -> Unit,
+    onLoginClick: () -> Unit,
+    viewModel: SignupViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val isFormValid = AuthValidators.validateEmail(email) == null &&
-            AuthValidators.validatePassword(password) == null &&
-            AuthValidators.validateConfirmPassword(password, confirmPassword) == null
+    LaunchedEffect(uiState) {
+        if (uiState is RegistrationUiState.Success) {
+            onSignupSuccess()
+        }
+    }
 
+    SignupContent(
+        email = viewModel.email,
+        password = viewModel.password,
+        confirmPassword = viewModel.confirmPassword,
+        onEmailChange = { viewModel.email = it },
+        onPasswordChange = { viewModel.password = it },
+        onConfirmPasswordChange = { viewModel.confirmPassword = it },
+        isFormValid = viewModel.isFormValid,
+        onSignupClick = { viewModel.onSignupClick() },
+        onLoginClick = onLoginClick
+    )
+}
 
+@Composable
+fun SignupContent(
+    email: String,
+    password: String,
+    confirmPassword: String,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    isFormValid: Boolean,
+    onSignupClick: () -> Unit,
+    onLoginClick: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -55,23 +87,22 @@ fun SignupScreen(onSignupSuccess: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-
                     SignupInput(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = onEmailChange,
                         label = "Email Address"
                     )
 
                     SignupInput(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = onPasswordChange,
                         label = "Password",
                         isPassword = true
                     )
 
                     SignupInput(
                         value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
+                        onValueChange = onConfirmPasswordChange,
                         label = "Confirm Password",
                         isPassword = true
                     )
@@ -87,7 +118,7 @@ fun SignupScreen(onSignupSuccess: () -> Unit) {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
-                        onClick = { onSignupSuccess() },
+                        onClick = onSignupClick,
                         enabled = isFormValid,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -101,7 +132,7 @@ fun SignupScreen(onSignupSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TextButton(onClick = { /* Navigacija na Login */ }) {
+            TextButton(onClick = onLoginClick) {
                 Text("Already have an account? Log In", color = MaterialTheme.colorScheme.secondary)
             }
         }

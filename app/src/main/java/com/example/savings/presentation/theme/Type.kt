@@ -12,19 +12,19 @@ val Typography = Typography(
         fontWeight = FontWeight.ExtraBold,
         fontSize = 32.sp,
         letterSpacing = 2.sp,
-        color = DarkGray
+        color = _root_ide_package_.com.example.savings.presentation.theme.DarkGray
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Light,
         fontSize = 16.sp,
         letterSpacing = 0.5.sp,
-        color = PremiumWhite
+        color = _root_ide_package_.com.example.savings.presentation.theme.PremiumWhite
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
-        color = DarkGray
+        color = _root_ide_package_.com.example.savings.presentation.theme.DarkGray
     )
 )
