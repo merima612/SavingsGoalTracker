@@ -13,6 +13,7 @@ class UserRepositoryImpl @Inject constructor(
     override fun getUser(): Flow<UserEntity?> = userDao.observeUser()
     override suspend fun insertUser(user: UserEntity) = userDao.insertUser(user)
     override suspend fun updateUser(user: UserEntity) = userDao.updateUser(user)
+    override suspend fun deleteUser(user: UserEntity) = userDao.deleteUser(user)
     override suspend fun getUserByEmailAndPassword(email: String, password: String): UserEntity? =
         userDao.getUserByEmailAndPassword(email, password)
     override suspend fun getUserByName(name: String): UserEntity? = userDao.getUserByName(name)

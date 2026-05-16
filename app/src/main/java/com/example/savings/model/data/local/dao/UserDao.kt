@@ -15,6 +15,8 @@ interface UserDao {
     @Update
     suspend fun updateUser(user: UserEntity)
 
+    @Delete
+    suspend fun deleteUser(user: UserEntity)
     @Query("SELECT * FROM user_profile WHERE email = :email AND password = :password LIMIT 1")
     suspend fun getUserByEmailAndPassword(email: String, password: String): UserEntity?
     @Query("SELECT * FROM user_profile WHERE name = :name LIMIT 1")

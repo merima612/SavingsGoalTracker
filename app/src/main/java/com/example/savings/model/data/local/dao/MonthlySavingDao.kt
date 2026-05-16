@@ -12,6 +12,9 @@ interface MonthlySavingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMonthlySaving(saving: MonthlySavingEntity)
 
+    @Update
+    suspend fun updateMonthlySaving(saving: MonthlySavingEntity)
+
     @Query("DELETE FROM monthly_savings")
     suspend fun deleteAllSavings()
 }

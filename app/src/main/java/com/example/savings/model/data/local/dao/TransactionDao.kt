@@ -12,6 +12,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE goalId = :goalId ORDER BY date DESC")
     fun getTransactionsForGoal(goalId: Int): Flow<List<TransactionEntity>>
 
+    @Update
+    suspend fun updateTransaction(transaction: TransactionEntity)
+
     @Delete
     suspend fun deleteTransaction(transaction: TransactionEntity)
 

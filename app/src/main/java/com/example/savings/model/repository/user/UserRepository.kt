@@ -7,6 +7,7 @@ interface UserRepository {
     fun getUser(): Flow<UserEntity?>
     suspend fun insertUser(user: UserEntity)
     suspend fun updateUser(user: UserEntity)
+    suspend fun deleteUser(user: UserEntity)
     suspend fun getUserByEmailAndPassword(email: String, password: String): UserEntity?
     suspend fun getUserByName(name: String): UserEntity?
 }
