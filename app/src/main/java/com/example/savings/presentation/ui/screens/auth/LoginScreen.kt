@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.savings.presentation.view_model.auth.login.LoginViewModel
 import com.example.savings.presentation.view_model.auth.login.LoginUiState
 import com.example.savings.ui.screens.login.components.LoginInputField
@@ -20,10 +20,9 @@ import com.example.savings.ui.screens.login.components.LoginInputField
 fun LoginScreen(
     onLoginClick: () -> Unit,
     onSignUpClick: () -> Unit,
-    viewModel: LoginViewModel = viewModel()
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     LaunchedEffect(uiState) {
         if (uiState is LoginUiState.Success) {
             onLoginClick()
@@ -31,6 +30,7 @@ fun LoginScreen(
     }
 
     LoginContent(
+        uiState = uiState,
         email = viewModel.email,
         password = viewModel.password,
         onEmailChange = { viewModel.email = it },
@@ -43,6 +43,7 @@ fun LoginScreen(
 
 @Composable
 fun LoginContent(
+    uiState: LoginUiState,
     email: String,
     password: String,
     onEmailChange: (String) -> Unit,
@@ -77,35 +78,57 @@ fun LoginContent(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    LoginInputField(
-                        value = email,
-                        onValueChange = onEmailChange,
-                        label = "Email Address"
-                    )
+                when (uiState) {
+                    is LoginUiState.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(48.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    else -> {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            LoginInputField(
+                                value = email,
+                                onValueChange = onEmailChange,
+                                label = "Email Address"
+                            )
 
-                    LoginInputField(
-                        value = password,
-                        onValueChange = onPasswordChange,
-                        label = "Password",
-                        isPassword = true
-                    )
+                            LoginInputField(
+                                value = password,
+                                onValueChange = onPasswordChange,
+                                label = "Password",
+                                isPassword = true
+                            )
+                            if (uiState is LoginUiState.Error) {
+                                Text(
+                                    text = uiState.message,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                            }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
-                        onClick = onLoginClick,
-                        enabled = isLoginEnabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Login", style = MaterialTheme.typography.titleMedium)
+                            Button(
+                                onClick = onLoginClick,
+                                enabled = isLoginEnabled,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Login", style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
                     }
                 }
             }

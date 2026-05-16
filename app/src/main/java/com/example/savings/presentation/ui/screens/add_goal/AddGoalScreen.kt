@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.savings.presentation.ui.screens.add_goal.components.AddGoalCard
 import com.example.savings.presentation.theme.DarkOnyx
 import com.example.savings.presentation.view_model.add_goal.AddGoalUiState
@@ -21,7 +21,7 @@ import com.example.savings.presentation.view_model.add_goal.AddGoalViewModel
 fun AddGoalScreen(
     onBackClick: () -> Unit,
     onSaveSuccess: () -> Unit,
-    viewModel: AddGoalViewModel = viewModel()
+    viewModel: AddGoalViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -71,8 +71,10 @@ private fun AddGoalContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             when (uiState) {
-                is AddGoalUiState.Loading -> CircularProgressIndicator(color = Color.White)
-                is AddGoalUiState.InputError -> {
+                is AddGoalUiState.Loading -> {
+                    CircularProgressIndicator(color = Color.White)
+                }
+                is AddGoalUiState.InputForm -> {
                     AddGoalCard(
                         title = uiState.title,
                         onTitleChange = onTitleChange,
@@ -83,8 +85,12 @@ private fun AddGoalContent(
                         onSaveClick = onSaveClick
                     )
                 }
-                is AddGoalUiState.Error -> Text(uiState.message, color = Color.Red)
-                else -> {}
+                is AddGoalUiState.Error -> {
+                    Text(text = uiState.message, color = Color.Red)
+                }
+                is AddGoalUiState.Success -> {
+                    CircularProgressIndicator(color = Color.White)
+                }
             }
         }
     }

@@ -1,11 +1,9 @@
 package com.example.savings.presentation.view_model.add_goal
 
 sealed interface AddGoalUiState {
-    data object Init : AddGoalUiState
     data object Loading : AddGoalUiState
     data object Success : AddGoalUiState
-
-    data class InputError(
+    data class InputForm(
         val title: String = "",
         val amount: String = "",
         val titleError: String? = null,

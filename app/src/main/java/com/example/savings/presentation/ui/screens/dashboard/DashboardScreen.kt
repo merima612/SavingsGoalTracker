@@ -14,11 +14,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.savings.R
-import com.example.savings.presentation.ui.screens.dashboard.util.Category
-import com.example.savings.presentation.ui.screens.dashboard.util.Goal
+import com.example.savings.model.data.local.entity.CategoryEntity
+import com.example.savings.model.data.local.entity.GoalEntity
+import com.example.savings.model.data.local.entity.MonthlySavingEntity
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
 import com.example.savings.presentation.ui.screens.dashboard.components.MonthlyPerformanceCard
@@ -29,9 +30,8 @@ import com.example.savings.presentation.view_model.dashboard.DashboardViewModel
 @Composable
 fun DashboardScreen(
     navController: NavHostController,
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: DashboardViewModel = hiltViewModel()
 ) {
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DashboardContent(
@@ -49,8 +49,8 @@ fun DashboardScreen(
 @Composable
 fun DashboardContent(
     uiState: DashboardUiState,
-    onGoalClick: (Goal) -> Unit,
-    onCategoryClick: (Category) -> Unit,
+    onGoalClick: (GoalEntity) -> Unit,
+    onCategoryClick: (CategoryEntity) -> Unit,
     onRetry: () -> Unit
 ) {
     Box(
@@ -59,7 +59,7 @@ fun DashboardContent(
             .background(color = MaterialTheme.colorScheme.background)
     ) {
         when (uiState) {
-            is DashboardUiState.Loading -> {
+            is DashboardUiState.Init, is DashboardUiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }

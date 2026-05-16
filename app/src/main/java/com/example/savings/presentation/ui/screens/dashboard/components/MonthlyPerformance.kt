@@ -17,10 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.savings.R
-import com.example.savings.presentation.ui.screens.dashboard.util.MonthlySaving
+import com.example.savings.model.data.local.entity.MonthlySavingEntity
 
 @Composable
-fun MonthlyPerformanceCard(record: MonthlySaving) {
+fun MonthlyPerformanceCard(record: MonthlySavingEntity) {
     val (cardColor, squirrelImageId) = when {
         record.amount >= 1000 -> Color(0xFF2D6A4F) to R.drawable.happy
         record.amount > 0 -> Color(0xFFB8860B) to R.drawable.neutral

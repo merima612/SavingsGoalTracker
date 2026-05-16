@@ -20,7 +20,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.savings.R
 import com.example.savings.presentation.theme.*
@@ -31,7 +31,7 @@ import com.example.savings.presentation.view_model.profile.ProfileViewModel
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
-    viewModel: ProfileViewModel = viewModel()
+    viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -51,7 +51,7 @@ private fun ProfileContent(
 ) {
     Box(modifier = Modifier.fillMaxSize().background(DarkOnyx)) {
         when (uiState) {
-            is ProfileUiState.Loading -> {
+            is ProfileUiState.Init, is ProfileUiState.Loading -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = TealPrimary)
             }
             is ProfileUiState.Error -> {
