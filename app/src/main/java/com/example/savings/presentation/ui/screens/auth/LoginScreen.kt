@@ -10,16 +10,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.savings.presentation.utils.AuthValidators
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.savings.presentation.view_model.auth.login.LoginViewModel
+import com.example.savings.presentation.view_model.auth.login.LoginUiState
 import com.example.savings.ui.screens.login.components.LoginInputField
 
 @Composable
-fun LoginScreen(onLoginClick: () -> Unit) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+fun LoginScreen(
+    onLoginClick: () -> Unit,
+    onSignUpClick: () -> Unit,
+    viewModel: LoginViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState) {
+        if (uiState is LoginUiState.Success) {
+            onLoginClick()
+        }
+    }
 
-    val isLoginEnabled = AuthValidators.validateEmail(email) == null && password.isNotBlank()
+    LoginContent(
+        uiState = uiState,
+        email = viewModel.email,
+        password = viewModel.password,
+        onEmailChange = { viewModel.email = it },
+        onPasswordChange = { viewModel.password = it },
+        isLoginEnabled = viewModel.isLoginEnabled,
+        onLoginClick = { viewModel.onLoginClick() },
+        onSignUpClick = onSignUpClick
+    )
+}
 
+@Composable
+fun LoginContent(
+    uiState: LoginUiState,
+    email: String,
+    password: String,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    isLoginEnabled: Boolean,
+    onLoginClick: () -> Unit,
+    onSignUpClick: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -46,42 +78,64 @@ fun LoginScreen(onLoginClick: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    LoginInputField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = "Email Address"
-                    )
+                when (uiState) {
+                    is LoginUiState.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(48.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    else -> {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            LoginInputField(
+                                value = email,
+                                onValueChange = onEmailChange,
+                                label = "Email Address"
+                            )
 
-                    LoginInputField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = "Password",
-                        isPassword = true
-                    )
+                            LoginInputField(
+                                value = password,
+                                onValueChange = onPasswordChange,
+                                label = "Password",
+                                isPassword = true
+                            )
+                            if (uiState is LoginUiState.Error) {
+                                Text(
+                                    text = uiState.message,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                            }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
-                        onClick = { onLoginClick() },
-                        enabled = isLoginEnabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Login", style = MaterialTheme.typography.titleMedium)
+                            Button(
+                                onClick = onLoginClick,
+                                enabled = isLoginEnabled,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Login", style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TextButton(onClick = { /* Navigacija */ }) {
+            TextButton(onClick = onSignUpClick) {
                 Text("Don't have an account? Sign Up", color = MaterialTheme.colorScheme.secondary)
             }
         }

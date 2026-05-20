@@ -16,18 +16,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.savings.R
-import com.example.savings.presentation.ui.screens.dashboard.util.Goal
+import com.example.savings.model.data.local.entity.GoalEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GoalCard(
-    goal: Goal,
+    goal: GoalEntity,
     onClick: () -> Unit
 ) {
     val cardBackground = Color(0xFFE0E0E0)
     val progressBarFill = Color(0xFF4DB6AC)
     val progressBarEmpty = Color(0xFF7C7C7C)
     val textPrimary = Color(0xFF1A1A1A)
+
     val progress = if (goal.targetAmount > 0) (goal.currentAmount / goal.targetAmount).toFloat() else 0f
     val percentageText = "${(progress * 100).toInt()}%"
     val remainingAmount = goal.targetAmount - goal.currentAmount

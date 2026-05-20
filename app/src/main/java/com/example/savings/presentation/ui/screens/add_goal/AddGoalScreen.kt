@@ -10,38 +10,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.savings.presentation.ui.screens.add_goal.components.AddGoalCard
-import com.example.savings.presentation.utils.AuthValidators
 import com.example.savings.presentation.theme.DarkOnyx
-@Composable
-fun AddGoalScreen(onBackClick: () -> Unit, onSaveSuccess: () -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
+import com.example.savings.presentation.view_model.add_goal.AddGoalUiState
+import com.example.savings.presentation.view_model.add_goal.AddGoalViewModel
 
-    val titleError = AuthValidators.validateGoalTitle(title)
-    val amountError = AuthValidators.validateAmount(amount)
-    val isInputValid = titleError == null && amountError == null && title.isNotBlank()
+@Composable
+fun AddGoalScreen(
+    onBackClick: () -> Unit,
+    onSaveSuccess: () -> Unit,
+    viewModel: AddGoalViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState) {
+        if (uiState is AddGoalUiState.Success) {
+            onSaveSuccess()
+        }
+    }
 
     AddGoalContent(
-        title = title,
-        onTitleChange = { title = it },
-        amount = amount,
-        onAmountChange = { amount = it },
-        amountError = amountError,
-        isInputValid = isInputValid,
+        uiState = uiState,
+        onTitleChange = viewModel::onTitleChange,
+        onAmountChange = viewModel::onAmountChange,
         onBackClick = onBackClick,
-        onSaveClick = onSaveSuccess
+        onSaveClick = viewModel::saveGoal
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddGoalContent(
-    title: String,
+    uiState: AddGoalUiState,
     onTitleChange: (String) -> Unit,
-    amount: String,
     onAmountChange: (String) -> Unit,
-    amountError: String?,
-    isInputValid: Boolean,
     onBackClick: () -> Unit,
     onSaveClick: () -> Unit
 ) {
@@ -49,14 +53,10 @@ private fun AddGoalContent(
         containerColor = DarkOnyx,
         topBar = {
             TopAppBar(
-                title = { Text("Back", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text("Add New Goal", color = Color.White, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(
-                            Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
+                        Icon(Icons.Default.ArrowBack, "Back", tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -70,16 +70,28 @@ private fun AddGoalContent(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            AddGoalCard(
-                title = title,
-                onTitleChange = onTitleChange,
-                amount = amount,
-                onAmountChange = onAmountChange,
-                amountError = amountError,
-                isInputValid = isInputValid,
-                onSaveClick = onSaveClick
-            )
+            when (uiState) {
+                is AddGoalUiState.Loading -> {
+                    CircularProgressIndicator(color = Color.White)
+                }
+                is AddGoalUiState.InputForm -> {
+                    AddGoalCard(
+                        title = uiState.title,
+                        onTitleChange = onTitleChange,
+                        amount = uiState.amount,
+                        onAmountChange = onAmountChange,
+                        amountError = uiState.amountError,
+                        isInputValid = uiState.isInputValid,
+                        onSaveClick = onSaveClick
+                    )
+                }
+                is AddGoalUiState.Error -> {
+                    Text(text = uiState.message, color = Color.Red)
+                }
+                is AddGoalUiState.Success -> {
+                    CircularProgressIndicator(color = Color.White)
+                }
+            }
         }
     }
 }

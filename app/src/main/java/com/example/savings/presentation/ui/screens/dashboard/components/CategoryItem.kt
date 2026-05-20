@@ -9,13 +9,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.savings.presentation.ui.screens.dashboard.util.Category
+import com.example.savings.model.data.local.entity.CategoryEntity
 
 @Composable
 fun CategoryItem(
-    category: Category,
+    category: CategoryEntity,
     isSelected: Boolean,
-    onCategoryClick: (Category) -> Unit
+    onCategoryClick: (CategoryEntity) -> Unit
 ) {
     Surface(
         modifier = Modifier
