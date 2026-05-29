@@ -144,6 +144,25 @@ fun DashboardContent(
                         if (uiState.goals.isEmpty()) {
                             Text("No goals available", style = MaterialTheme.typography.bodyMedium)
                         }
+                    }
+
+                    if (uiState.savingsTips.isNotEmpty()) {
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "Daily Savings Insights (Live API)",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        items(uiState.savingsTips) { tip ->
+                            com.example.savings.presentation.ui.screens.dashboard.components.SavingsTipCard(tip = tip)
+                        }
+                    }
+
+                    item {
                         Spacer(modifier = Modifier.height(50.dp))
                     }
                 }
