@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +25,7 @@ import com.example.savings.model.data.local.entity.MonthlySavingEntity
 import com.example.savings.presentation.ui.screens.dashboard.components.CategoryItem
 import com.example.savings.presentation.ui.screens.dashboard.components.GoalCard
 import com.example.savings.presentation.ui.screens.dashboard.components.MonthlyPerformanceCard
+import com.example.savings.presentation.ui.screens.dashboard.components.SavingsTipCard
 import com.example.savings.presentation.navigation.Screen
 import com.example.savings.presentation.view_model.dashboard.DashboardUiState
 import com.example.savings.presentation.view_model.dashboard.DashboardViewModel
@@ -34,16 +37,35 @@ fun DashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    DashboardContent(
-        uiState = uiState,
-        onGoalClick = { goal ->
-            navController.navigate(Screen.GoalDetails.createRoute(goal.id.toString(), goal.title))
-        },
-        onCategoryClick = { category ->
-            viewModel.selectCategory(category.id)
-        },
-        onRetry = { viewModel.loadData() }
-    )
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { navController.navigate(Screen.AddGoal.route) },
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add Goal")
+            }
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(color = MaterialTheme.colorScheme.background)
+        ) {
+            DashboardContent(
+                uiState = uiState,
+                onGoalClick = { goal ->
+                    navController.navigate(Screen.GoalDetails.createRoute(goal.id.toString(), goal.title))
+                },
+                onCategoryClick = { category ->
+                    viewModel.selectCategory(category.id)
+                },
+                onRetry = { viewModel.loadData() }
+            )
+        }
+    }
 }
 
 @Composable
@@ -53,11 +75,7 @@ fun DashboardContent(
     onCategoryClick: (CategoryEntity) -> Unit,
     onRetry: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(color = MaterialTheme.colorScheme.background)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         when (uiState) {
             is DashboardUiState.Init, is DashboardUiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -87,7 +105,8 @@ fun DashboardContent(
                         Text(
                             text = "Welcome back, ${uiState.userName}!",
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
 
@@ -105,21 +124,31 @@ fun DashboardContent(
                             }
                         }
                     }
-
                     item {
                         Text(
                             text = "Monthly Performance",
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
 
                     item {
+                        val displayMonthlySavings = if (uiState.monthlySavings.isEmpty()) {
+                            listOf(
+                                MonthlySavingEntity(id = 1, month = "January", amount = 1200.0),
+                                MonthlySavingEntity(id = 2, month = "February", amount = 450.0),
+                                MonthlySavingEntity(id = 3, month = "March", amount = 0.0)
+                            )
+                        } else {
+                            uiState.monthlySavings
+                        }
+
                         LazyRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
                         ) {
-                            items(uiState.monthlySavings) { record ->
+                            items(displayMonthlySavings) { record ->
                                 MonthlyPerformanceCard(record = record)
                             }
                         }
@@ -129,6 +158,7 @@ fun DashboardContent(
                         Text(
                             text = "Your Savings Goals",
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -142,13 +172,25 @@ fun DashboardContent(
 
                     item {
                         if (uiState.goals.isEmpty()) {
-                            Text("No goals available", style = MaterialTheme.typography.bodyMedium)
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(16.dp)
+                                        .fillMaxWidth(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("No goals available for this category", style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
                         }
                     }
 
                     if (uiState.savingsTips.isNotEmpty()) {
                         item {
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = "Daily Savings Insights (Live API)",
                                 style = MaterialTheme.typography.titleMedium,
@@ -158,12 +200,12 @@ fun DashboardContent(
                         }
 
                         items(uiState.savingsTips) { tip ->
-                            com.example.savings.presentation.ui.screens.dashboard.components.SavingsTipCard(tip = tip)
+                            SavingsTipCard(tip = tip)
                         }
                     }
 
                     item {
-                        Spacer(modifier = Modifier.height(50.dp))
+                        Spacer(modifier = Modifier.height(70.dp))
                     }
                 }
             }

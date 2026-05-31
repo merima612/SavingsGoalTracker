@@ -33,6 +33,25 @@ class GoalDetailsViewModel @Inject constructor(
         }
     }
 
+    fun addMoney(goalId: Int, amount: Double) {
+        val currentState = _uiState.value
+        if (currentState is GoalDetailsUiState.Success) {
+            viewModelScope.launch {
+                try {
+                    val updatedGoal = currentState.goal.copy(
+                        currentAmount = currentState.goal.currentAmount + amount
+                    )
+
+                    repository.updateGoal(updatedGoal)
+
+                    _uiState.value = GoalDetailsUiState.Success(updatedGoal)
+                } catch (e: Exception) {
+                    _uiState.value = GoalDetailsUiState.Error("Failed to update savings amount")
+                }
+            }
+        }
+    }
+
     fun deleteGoal(goalId: Int, onDeleteSuccess: () -> Unit) {
         viewModelScope.launch {
             try {

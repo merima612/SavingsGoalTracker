@@ -11,7 +11,7 @@ sealed interface DashboardUiState {
     object Loading : DashboardUiState
 
     data class Success(
-        val userName: String = "Merima Durak",
+        val userName: String = "Merima",
         val categories: List<CategoryEntity>,
         val goals: List<GoalEntity>,
         val monthlySavings: List<MonthlySavingEntity> = emptyList(),

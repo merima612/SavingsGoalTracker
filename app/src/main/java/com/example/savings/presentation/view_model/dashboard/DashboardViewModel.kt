@@ -7,11 +7,10 @@ import com.example.savings.model.repository.category.CategoryRepository
 import com.example.savings.model.repository.monthlySavings.MonthlySavingsRepository
 import com.example.savings.model.repository.savingsTip.SavingsTipRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
@@ -34,31 +33,41 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = DashboardUiState.Loading
             try {
-                val categoriesDeferred = async { categoryRepository.getAllCategories().first() }
-                val goalsDeferred = async { repository.getAllGoals().first() }
-                val monthlyDeferred = async { monthlyRepository.getAllMonthlySavings().first() }
-                val tipsDeferred = async { savingsTipRepository.getSavingsTips() }
-
-                val categoriesList = categoriesDeferred.await()
-                val goalsList = goalsDeferred.await()
-                val monthlyList = monthlyDeferred.await()
-
                 val tipsList = try {
-                    tipsDeferred.await()
+                    savingsTipRepository.getSavingsTips()
                 } catch (e: IOException) {
-
                     emptyList()
                 } catch (e: Exception) {
                     emptyList()
                 }
 
-                _uiState.value = DashboardUiState.Success(
-                    categories = categoriesList,
-                    goals = goalsList,
-                    monthlySavings = monthlyList,
-                    savingsTips = tipsList,
-                    selectedCategoryId = categoriesList.firstOrNull()?.id
-                )
+                combine(
+                    categoryRepository.getAllCategories(),
+                    repository.getAllGoals(),
+                    monthlyRepository.getAllMonthlySavings()
+                ) { categories, goals, monthly ->
+
+                    val currentSelectedId = (_uiState.value as? DashboardUiState.Success)?.selectedCategoryId
+                        ?: categories.firstOrNull()?.id
+
+                    val filteredGoals = if (currentSelectedId != null) {
+                        goals.filter { it.categoryId == currentSelectedId }
+                    } else {
+                        goals
+                    }
+
+                    DashboardUiState.Success(
+                        categories = categories,
+                        goals = filteredGoals,
+                        monthlySavings = monthly,
+                        savingsTips = tipsList,
+                        selectedCategoryId = currentSelectedId,
+                        userName = "Merima"
+                    )
+                }.collect { combinedState ->
+                    _uiState.value = combinedState
+                }
+
             } catch (e: Exception) {
                 _uiState.value = DashboardUiState.Error("Failed to sync data: ${e.message}")
             }
@@ -66,9 +75,31 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun selectCategory(categoryId: Int) {
-        val currentState = _uiState.value
-        if (currentState is DashboardUiState.Success) {
-            _uiState.value = currentState.copy(selectedCategoryId = categoryId)
+
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            if (currentState is DashboardUiState.Success) {
+                _uiState.value = DashboardUiState.Loading
+
+                combine(
+                    categoryRepository.getAllCategories(),
+                    repository.getAllGoals(),
+                    monthlyRepository.getAllMonthlySavings()
+                ) { categories, goals, monthly ->
+                    val filteredGoals = goals.filter { it.categoryId == categoryId }
+
+                    DashboardUiState.Success(
+                        categories = categories,
+                        goals = filteredGoals,
+                        monthlySavings = monthly,
+                        savingsTips = currentState.savingsTips,
+                        selectedCategoryId = categoryId,
+                        userName = currentState.userName
+                    )
+                }.collect { updatedState ->
+                    _uiState.value = updatedState
+                }
+            }
         }
     }
 }

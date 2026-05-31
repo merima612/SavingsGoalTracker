@@ -11,7 +11,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.savings.presentation.theme.* // Imports your palette
 import com.example.savings.presentation.ui.components.GoalInputField
 
 @Composable
@@ -28,13 +27,14 @@ fun AddGoalCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 12.dp,
+                elevation = 8.dp,
                 shape = RoundedCornerShape(24.dp),
-                spotColor = Color.White.copy(alpha = 0.1f)
+                ambientColor = Color.Black.copy(alpha = 0.4f),
+                spotColor = Color.Black.copy(alpha = 0.6f)
             ),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = LightSurface
+            containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
         Column(
@@ -44,9 +44,10 @@ fun AddGoalCard(
             Text(
                 text = "Target Details",
                 style = TextStyle(
-                    color = LightTextPrimary,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 20.sp
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    letterSpacing = 0.5.sp
                 )
             )
 
@@ -66,32 +67,34 @@ fun AddGoalCard(
             if (amount.isNotBlank() && amountError != null) {
                 Text(
                     text = amountError,
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 4.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Button(
                 onClick = onSaveClick,
                 enabled = isInputValid,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .height(54.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TealPrimary,
-                    contentColor = Color.White,
-                    disabledContainerColor = TealPrimary.copy(alpha = 0.3f)
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
                 )
             ) {
                 Text(
                     text = "SAVE GOAL",
                     style = TextStyle(
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp,
+                        fontSize = 15.sp,
                         letterSpacing = 1.sp
                     )
                 )
