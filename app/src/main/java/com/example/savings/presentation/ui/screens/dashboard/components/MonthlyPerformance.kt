@@ -22,9 +22,9 @@ import com.example.savings.model.data.local.entity.MonthlySavingEntity
 @Composable
 fun MonthlyPerformanceCard(record: MonthlySavingEntity) {
     val (cardColor, squirrelImageId) = when {
-        record.amount >= 1000 -> Color(0xFF2D6A4F) to R.drawable.happy
-        record.amount > 0 -> Color(0xFFB8860B) to R.drawable.neutral
-        else -> Color(0xFF7B0000) to R.drawable.sad
+        record.amount >= 1000 -> Color(0xFF1B4D3E) to R.drawable.happy      // Duboka tamno zelena
+        record.amount > 0 -> Color(0xFF996515) to R.drawable.neutral       // Zagasito zlatna/smeđa
+        else -> Color(0xFF5C0000) to R.drawable.sad                         // Tamno crvena
     }
 
     Card(
@@ -33,48 +33,54 @@ fun MonthlyPerformanceCard(record: MonthlySavingEntity) {
             .height(230.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp),
+                    .padding(top = 16.dp, start = 12.dp, end = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = record.month,
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.7f)
+                    color = Color.White.copy(alpha = 0.7f),
+                    fontWeight = FontWeight.Medium
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${record.amount} BAM",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 20.sp,
-                        letterSpacing = 1.sp
+                        fontSize = 18.sp,
+                        letterSpacing = 0.5.sp
                     ),
                     color = Color.White
                 )
             }
 
+            Spacer(modifier = Modifier.weight(1f))
+
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .height(140.dp)
             ) {
                 Image(
                     painter = painterResource(id = squirrelImageId),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentDescription = "Performance Status",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp)
+                        .align(Alignment.BottomCenter),
+                    contentScale = ContentScale.Fit
                 )
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp)
+                        .height(30.dp)
                         .align(Alignment.TopCenter)
                         .background(
                             brush = Brush.verticalGradient(

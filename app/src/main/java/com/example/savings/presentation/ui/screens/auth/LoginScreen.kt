@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.savings.presentation.view_model.auth.login.LoginViewModel
@@ -55,7 +56,7 @@ fun LoginContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5)),
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -66,17 +67,19 @@ fun LoginContent(
         ) {
             Text(
                 text = "Welcome Back",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp
+                ),
+                color = MaterialTheme.colorScheme.onBackground, // Premium bijeli tekst
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // Duboki grafit pozadina
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 when (uiState) {
                     is LoginUiState.Loading -> {
@@ -86,7 +89,7 @@ fun LoginContent(
                                 .padding(48.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     else -> {
@@ -107,26 +110,37 @@ fun LoginContent(
                                 label = "Password",
                                 isPassword = true
                             )
+
                             if (uiState is LoginUiState.Error) {
                                 Text(
                                     text = uiState.message,
                                     color = MaterialTheme.colorScheme.error,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 4.dp)
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
 
                             Button(
                                 onClick = onLoginClick,
                                 enabled = isLoginEnabled,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(56.dp),
-                                shape = RoundedCornerShape(12.dp)
+                                    .height(54.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                                )
                             ) {
-                                Text("Login", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "Login",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                )
                             }
                         }
                     }
@@ -136,7 +150,11 @@ fun LoginContent(
             Spacer(modifier = Modifier.height(24.dp))
 
             TextButton(onClick = onSignUpClick) {
-                Text("Don't have an account? Sign Up", color = MaterialTheme.colorScheme.secondary)
+                Text(
+                    text = "Don't have an account? Sign Up",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }

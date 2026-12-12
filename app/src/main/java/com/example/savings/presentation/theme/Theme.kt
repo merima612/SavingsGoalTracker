@@ -6,14 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val PremiumColorScheme = darkColorScheme(
-    primary = _root_ide_package_.com.example.savings.presentation.theme.DarkGray,
-    secondary = _root_ide_package_.com.example.savings.presentation.theme.Gray,
-    tertiary = _root_ide_package_.com.example.savings.presentation.theme.PremiumWhite,
-    background = _root_ide_package_.com.example.savings.presentation.theme.DarkOnyx,
-    surface = _root_ide_package_.com.example.savings.presentation.theme.DeepGraphite,
+    primary = TealPrimary,
+    secondary = Gray,
+    tertiary = PremiumWhite,
+    background = DarkOnyx,
+    surface = DeepGraphite,
     onPrimary = Color.Black,
-    onBackground = _root_ide_package_.com.example.savings.presentation.theme.PremiumWhite,
-    onSurface = _root_ide_package_.com.example.savings.presentation.theme.PremiumWhite
+    onBackground = PremiumWhite,
+    onSurface = PremiumWhite,
+    surfaceVariant = DeepGraphite,
+    onSurfaceVariant = PremiumWhite.copy(alpha = 0.7f)
 )
 
 @Composable
@@ -22,12 +24,10 @@ fun MobileLab1Theme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme =
-        _root_ide_package_.com.example.savings.presentation.theme.PremiumColorScheme
+    val colorScheme = PremiumColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = _root_ide_package_.com.example.savings.presentation.theme.Typography,
         content = content
     )
 }

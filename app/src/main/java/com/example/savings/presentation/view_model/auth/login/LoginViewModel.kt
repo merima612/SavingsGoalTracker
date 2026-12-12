@@ -31,17 +31,14 @@ class LoginViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.value = LoginUiState.Loading
-            try {
-                val user = repository.getUserByEmailAndPassword(email, password)
 
-                if (user != null) {
+            repository.signIn(email, password)
+                .onSuccess {
                     _uiState.value = LoginUiState.Success(isLoggedIn = true)
-                } else {
-                    _uiState.value = LoginUiState.Error("Invalid email or password")
                 }
-            } catch (e: Exception) {
-                _uiState.value = LoginUiState.Error("Database error: ${e.message}")
-            }
+                .onFailure { exception ->
+                    _uiState.value = LoginUiState.Error(exception.localizedMessage ?: "Invalid email or password")
+                }
         }
     }
 }

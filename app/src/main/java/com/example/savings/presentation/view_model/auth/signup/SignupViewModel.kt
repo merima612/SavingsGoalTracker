@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.savings.model.data.local.entity.UserEntity
 import com.example.savings.model.repository.user.UserRepository
-import com.example.savings.presentation.utils.AuthValidators
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +26,7 @@ class SignupViewModel @Inject constructor(
     var password by mutableStateOf("")
     var confirmPassword by mutableStateOf("")
     var occupation by mutableStateOf("")
+
     val isFormValid: Boolean
         get() = email.contains("@") &&
                 password.length >= 6 &&
@@ -38,20 +38,27 @@ class SignupViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.value = RegistrationUiState.Loading
-            try {
-                val newUser = UserEntity(
-                    name = name.ifBlank { email.substringBefore("@") },
-                    email = email,
-                    password = password,
-                    occupation = occupation,
-                    currency = "BAM"
-                )
 
-                repository.insertUser(newUser)
-                _uiState.value = RegistrationUiState.Success
-            } catch (e: Exception) {
-                _uiState.value = RegistrationUiState.Error("Registration failed: ${e.message}")
-            }
+            repository.signUp(email, password)
+                .onSuccess {
+
+                    try {
+                        val newUser = UserEntity(
+                            name = name.ifBlank { email.substringBefore("@") },
+                            email = email,
+                            password = password,
+                            occupation = occupation,
+                            currency = "BAM"
+                        )
+                        repository.insertUser(newUser)
+                        _uiState.value = RegistrationUiState.Success
+                    } catch (e: Exception) {
+                        _uiState.value = RegistrationUiState.Success
+                    }
+                }
+                .onFailure { exception ->
+                    _uiState.value = RegistrationUiState.Error(exception.localizedMessage ?: "Registration failed.")
+                }
         }
     }
 }

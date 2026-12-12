@@ -1,5 +1,6 @@
 package com.example.savings.presentation.ui.screens.add_goal
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -13,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.savings.presentation.ui.screens.add_goal.components.AddGoalCard
-import com.example.savings.presentation.theme.DarkOnyx
 import com.example.savings.presentation.view_model.add_goal.AddGoalUiState
 import com.example.savings.presentation.view_model.add_goal.AddGoalViewModel
 
@@ -50,13 +50,23 @@ private fun AddGoalContent(
     onSaveClick: () -> Unit
 ) {
     Scaffold(
-        containerColor = DarkOnyx,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Add New Goal", color = Color.White, fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = "Add New Goal",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, "Back", tint = Color.White)
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -68,11 +78,14 @@ private fun AddGoalContent(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
             when (uiState) {
                 is AddGoalUiState.Loading -> {
-                    CircularProgressIndicator(color = Color.White)
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 is AddGoalUiState.InputForm -> {
                     AddGoalCard(
@@ -86,10 +99,22 @@ private fun AddGoalContent(
                     )
                 }
                 is AddGoalUiState.Error -> {
-                    Text(text = uiState.message, color = Color.Red)
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                    ) {
+                        Text(
+                            text = uiState.message,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
                 is AddGoalUiState.Success -> {
-                    CircularProgressIndicator(color = Color.White)
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
         }

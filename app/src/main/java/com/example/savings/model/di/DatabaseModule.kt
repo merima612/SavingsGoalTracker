@@ -14,6 +14,8 @@ import com.example.savings.model.repository.transaction.TransactionRepository
 import com.example.savings.model.repository.transaction.TransactionRepositoryImpl
 import com.example.savings.model.repository.monthlySavings.MonthlySavingsRepository
 import com.example.savings.model.repository.monthlySavings.MonthlySavingsRepositoryImpl
+import com.example.savings.model.repository.savingsTip.SavingsTipRepositoryImpl
+import com.example.savings.model.repository.savingsTip.SavingsTipRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -55,6 +57,12 @@ abstract class DatabaseModule {
     abstract fun bindMonthlySavingsRepository(
         monthlySavingsRepositoryImpl: MonthlySavingsRepositoryImpl
     ): MonthlySavingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSavingsTipRepository(
+        savingsTipRepositoryImpl: SavingsTipRepositoryImpl
+    ): SavingsTipRepository
 
     companion object {
         @Provides

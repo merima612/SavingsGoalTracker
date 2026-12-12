@@ -1,6 +1,5 @@
 package com.example.savings.presentation.ui.screens.dashboard.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,11 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.savings.R
 import com.example.savings.model.data.local.entity.GoalEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,10 +21,11 @@ fun GoalCard(
     goal: GoalEntity,
     onClick: () -> Unit
 ) {
-    val cardBackground = Color(0xFFE0E0E0)
-    val progressBarFill = Color(0xFF4DB6AC)
-    val progressBarEmpty = Color(0xFF7C7C7C)
-    val textPrimary = Color(0xFF1A1A1A)
+    val cardBackground = MaterialTheme.colorScheme.surface
+    val progressBarFill = MaterialTheme.colorScheme.primary
+    val progressBarEmpty = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    val textPrimary = MaterialTheme.colorScheme.onSurface
+    val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
 
     val progress = if (goal.targetAmount > 0) (goal.currentAmount / goal.targetAmount).toFloat() else 0f
     val percentageText = "${(progress * 100).toInt()}%"
@@ -38,10 +36,10 @@ fun GoalCard(
         modifier = Modifier
             .fillMaxWidth()
             .shadow(
-                elevation = 8.dp,
+                elevation = 4.dp,
                 shape = RoundedCornerShape(20.dp),
-                ambientColor = Color.Black.copy(alpha = 0.1f),
-                spotColor = Color.Black.copy(alpha = 0.2f)
+                ambientColor = Color.Black.copy(alpha = 0.2f),
+                spotColor = Color.Black.copy(alpha = 0.4f)
             ),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = cardBackground),
@@ -53,9 +51,6 @@ fun GoalCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            Spacer(modifier = Modifier.width(16.dp))
-
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -72,7 +67,7 @@ fun GoalCard(
                         text = percentageText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = textPrimary
+                        color = progressBarFill
                     )
                 }
 
@@ -105,7 +100,7 @@ fun GoalCard(
                     Text(
                         text = "${goal.currentAmount.toInt()} $ / ${goal.targetAmount.toInt()} $",
                         fontSize = 12.sp,
-                        color = Color.Gray
+                        color = textSecondary
                     )
                     Text(
                         text = "${remainingAmount.toInt()}$ more",

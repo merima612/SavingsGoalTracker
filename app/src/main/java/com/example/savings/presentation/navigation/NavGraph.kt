@@ -15,30 +15,25 @@ import com.example.savings.presentation.ui.screens.details.DetailsScreen
 fun NavGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = _root_ide_package_.com.example.savings.presentation.navigation.Screen.Dashboard.route
+        startDestination = Screen.Dashboard.route // Vraćeno: Aplikacija ponovo kreće od Dashboard-a
     ) {
-        composable(route = _root_ide_package_.com.example.savings.presentation.navigation.Screen.Dashboard.route) {
-            _root_ide_package_.com.example.savings.presentation.ui.screens.dashboard.DashboardScreen(
-                navController = navController
-            )
+        composable(route = Screen.Dashboard.route) {
+            DashboardScreen(navController = navController)
         }
 
-        composable(route = _root_ide_package_.com.example.savings.presentation.navigation.Screen.Profile.route) {
-            _root_ide_package_.com.example.savings.presentation.ui.screens.profile.ProfileScreen(
-                navController = navController
-            )
+        composable(route = Screen.Profile.route) {
+            ProfileScreen(navController = navController)
         }
 
-        composable(route = _root_ide_package_.com.example.savings.presentation.navigation.Screen.AddGoal.route) {
-            _root_ide_package_.com.example.savings.presentation.ui.screens.add_goal.AddGoalScreen(
+        composable(route = Screen.AddGoal.route) {
+            AddGoalScreen(
                 onBackClick = { navController.popBackStack() },
                 onSaveSuccess = { navController.popBackStack() }
             )
         }
 
-
         composable(
-            route = _root_ide_package_.com.example.savings.presentation.navigation.Screen.GoalDetails.route,
+            route = Screen.GoalDetails.route,
             arguments = listOf(
                 navArgument("goalId") { type = NavType.StringType },
                 navArgument("goalTitle") { type = NavType.StringType }
@@ -47,7 +42,7 @@ fun NavGraph(navController: NavHostController) {
             val goalId = backStackEntry.arguments?.getString("goalId")
             val goalTitle = backStackEntry.arguments?.getString("goalTitle")
 
-            _root_ide_package_.com.example.savings.presentation.ui.screens.details.DetailsScreen(
+            DetailsScreen(
                 id = goalId,
                 title = goalTitle,
                 onBack = { navController.popBackStack() }
